@@ -34,7 +34,7 @@ Because the extension owns the process, it can terminate it in any state:
 
 * On Linux and macOS, the server gets its own process group, so that terminating it also reaches the processes it started (Graphviz for the visualization), also after the server exited.
 * On Windows, only the Java process is killed: Node.js cannot kill a process tree, and the alternative `taskkill` is a command found through the `PATH`, which SonarQube flags (rule S4036). The Graphviz processes of a killed or crashed server keep running.
-* A stopped server gets 2 seconds to exit by itself before it is killed. It has to be gone before a new server starts, otherwise both would run (in development mode, the old one would still hold the debug port).
+* A running server that is stopped gets 2 seconds to exit by itself before it is killed; a server that is still starting is killed immediately. It has to be gone before a new server starts, otherwise both would run (in development mode, the old one would still hold the debug port).
 * `LanguageClient.stop()` throws while the client is `Starting` or `StartFailed`. The wrapper handles each state: a running client is stopped normally, a starting one is stopped by killing the process, which ends the start.
 * Concurrent restarts run their stop phases one after the other, so that one restart cannot recreate the client while another one stops it. A restart that arrives while another one is starting the server stops that server.
 
@@ -47,7 +47,7 @@ The library's own restart is disabled (`CloseAction.DoNotRestart`), because a fa
 * A crashed server is restarted automatically once. Another crash before the next manual restart shows an error message that offers the restart; the server is not restarted again, so that a server that crashes repeatedly does not restart endlessly. **Restart Server** allows one automatic restart again.
 * A server that is still starting after 60 seconds is reported as unresponsive with a warning that offers the restart. It is not restarted automatically: loading large meta-models can take that long, and a debugger may hold the server.
 * The language server reads the settings only when it starts, so a change of a `neojoin` setting offers a restart (several changes in a row offer it once).
-* Messages start with "NeoJoin: ", end with a period and say "language server".
+* Messages about the language server start with "NeoJoin: ", end with a period and say "language server".
 
 ### Command Line of the Server
 
@@ -65,6 +65,7 @@ In development mode (`DEV`, the default of `node esbuild.cjs`, used by **Launch 
 1. `../NeoJoin/frontend/ide/target/tools.vitruv.neojoin.frontend.ide.jar` (a build of the NeoJoin repository next to this repository) and
 2. `tools.vitruv.neojoin.frontend.ide.jar` in the root of this repository (see [Build and Packaging](#build-and-packaging)).
 
+If neither jar exists, the first path is used and the start fails.
 It starts the server with a debug agent that listens on port 8000 (`suspend=n`; set `suspend=y` in `src/lsp/index.ts` to wait for a debugger) and with `--trace --log neojoin-debug.log`, which writes the log into the root of this repository.
 Two development windows both try to open the debug port 8000; the second server cannot open the port.
 The production build starts the jar that is packaged next to the extension and does not open a debug port.
@@ -81,7 +82,7 @@ The file is `neojoin-debug.log` in the first workspace folder, or in the home di
 `@vscode/vsce` is a development dependency.
 Nothing is published to a marketplace.
 
-* `files` in `package.json` lists everything the package contains; files that are not listed are left out. It has to name everything that the package needs (`package.json`, `LICENSE`, `readme.md`, `dist/extension.js`, `src/language/*`, `resources/**/*`, the language server jar) has to be listed.
+* `files` in `package.json` lists everything the package contains; files that are not listed are left out. It has to name everything that the package needs: `package.json`, `LICENSE`, `readme.md`, `dist/extension.js`, `src/language/*`, `resources/**/*` and the language server jar.
 * The language server jar `tools.vitruv.neojoin.frontend.ide.jar` has to be in the repository root when packaging (`*.jar` is ignored by git). To check the packaging without a NeoJoin build, use an empty file of that name in a scratch copy.
 * `scripts/download-ide-jar.sh [target directory]` downloads the latest snapshot of the language server into the repository root (or into the given existing directory). The version is `config.languageServerVersion` in `package.json` (a snapshot version such as `0.1.0-SNAPSHOT`; the script rejects other versions). The file name in the Maven Central snapshot repository is timestamped, so the script reads `maven-metadata.xml` first.
     * Checks: only HTTPS (TLS 1.2 or later); the timestamp from the metadata has to match the expected format before it becomes part of a URL; the jar is written to a temporary file, whose SHA-1 has to match the checksum published next to the jar, and only then moved to its final name, so a failed download never leaves a jar behind.
@@ -91,7 +92,7 @@ Nothing is published to a marketplace.
 ## Conventions
 
 * Formatting (`.editorconfig`): 4 spaces indentation (2 for YAML), UTF-8, a final newline, no trailing whitespace.
-* TypeScript in strict mode. ESLint (`eslint.config.mjs`, `npm run lint`; warnings fail it) checks code quality: curly braces, unused arguments with an `_` prefix, and the recommended rules of `typescript-eslint`.
+* TypeScript in strict mode. ESLint (`eslint.config.mjs`, `npm run lint`; warnings fail it) checks code quality: curly braces, unused arguments with an `_` prefix, and the recommended and stylistic rules of ESLint and `typescript-eslint`.
 * Prettier (`npm run format:check`; `npm run format` rewrites the files) checks `*.ts`, `*.cjs` and `*.mjs`. `.prettierrc.json` sets `trailingComma: es5` (trailing commas in multi-line arrays and objects, none in parameters and arguments) and `endOfLine: auto` (keeps the line endings of the file, so the check also passes for CRLF checkouts on Windows). The indentation comes from `.editorconfig`; the rest are Prettier defaults (80 columns, double quotes, semicolons).
 * Commits that only change the formatting are listed in `.git-blame-ignore-revs`.
 
@@ -130,7 +131,7 @@ The `.vsix` file can be downloaded from the artifacts of the successful nightly 
 
 ## Dependencies
 
-Dependabot updates the npm dependencies and the GitHub Actions daily; its pull requests use the prefixes `NPM(deps-dev):` and `GitHub Actions(deps):` and only the label `dependencies`.
+Dependabot updates the npm dependencies and the GitHub Actions daily; its pull requests use the prefixes `NPM(deps-dev):` (development dependencies), `NPM(deps):` (`vscode-languageclient`) and `GitHub Actions(deps):` and only the label `dependencies`.
 Some updates are ignored on purpose.
 Dependabot does not propose ignored updates again, so whoever changes the trigger revisits the rule.
 The reasons are also comments in the [Dependabot configuration](../.github/dependabot.yml).
@@ -142,7 +143,7 @@ The reasons are also comments in the [Dependabot configuration](../.github/depen
 | `typescript`    | 6.1 and later | `typescript-eslint` supports TypeScript below 6.1 (peer range `<6.1.0`).                                                                                                         | A `typescript-eslint` release widens the range.                                                                                                                         |
 
 The ESLint packages (`@eslint/js`, `eslint`, `typescript-eslint`) are updated in one group.
-Building the extension needs Node.js 20.19 or newer, because ESLint 10 requires it.
+Building the extension needs Node.js 20.19 or newer, because ESLint 10 requires it. `@vscode/vsce` 4 declares Node.js 22 or newer in its `engines`; CI packages the extension on Node.js 20.
 
 Other dependencies: `vscode-languageclient` communicates with the language server, `esbuild` bundles the extension.
 

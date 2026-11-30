@@ -49,7 +49,7 @@ Without the jar, everything else works (syntax highlighting, code completion, **
 * **Debug** - Enable debug logging. The language server writes the log file `neojoin-debug.log` into the first workspace folder, or into your home directory if no folder is open.
 
 The settings **Meta Model Search Path**, **Java Path** and **PlantUML Jar Path** can contain these variables.
-The extension expands them itself, with the syntax of VS Code's [predefined variables](https://code.visualstudio.com/docs/reference/variables-reference), but supports only the following subset of them (for example, not `${file}`, `${config:...}`, `${command:...}` or `${input:...}`):
+The extension expands them itself, with the syntax of VS Code's [predefined variables](https://code.visualstudio.com/docs/reference/variables-reference), but supports only the following subset of them (for example, not `${file}`, `${config:...}`, `${command:...}` or `${input:...}`). An unknown variable is reported as an error:
 
 | Variable                     | Value                                                      |
 | ---------------------------- | ---------------------------------------------------------- |
