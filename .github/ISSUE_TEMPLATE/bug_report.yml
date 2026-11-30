@@ -36,5 +36,5 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: 'Paste the relevant lines, for example a stack trace or error message. The output channel "NeoJoin Language Server" shows the server log; with the setting `neojoin.debug` enabled, the server also writes `neojoin-debug.log`.'
+      description: 'Paste the relevant lines, for example a stack trace or error message. The output channel "NeoJoin Language Server" shows the server log; with the setting `neojoin.debug` enabled, the server also writes `neojoin-debug.log` into the first workspace folder (else your home directory). For long logs, attach a file or link a gist.'
       render: text

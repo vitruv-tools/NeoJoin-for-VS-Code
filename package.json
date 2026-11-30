@@ -91,7 +91,7 @@
                     "type": "string",
                     "scope": "machine-overridable",
                     "default": "${workspaceFolder}",
-                    "markdownDescription": "List of search paths for meta models (*.ecore files) separated by semicolons. Found models can be imported in NeoJoin queries.\n\nExample: `/path/to/directory;/path/to/model.ecore;C:/path/to/archive.jar`\n\n**Note:** Changes to the files on disk require a restart of the language server (**NeoJoin: Restart Server**)."
+                    "markdownDescription": "List of search paths for meta-models separated by semicolons. A path is a directory, an `.ecore` file or an archive. Found models can be imported in NeoJoin queries.\n\nExample: `/path/to/directory;/path/to/model.ecore;C:/path/to/archive.jar`\n\n**Note:** Changes to the files on disk require a restart of the language server (**NeoJoin: Restart Server**)."
                 },
                 "neojoin.excludedDirectories": {
                     "type": "array",
@@ -124,7 +124,7 @@
                     "type": "boolean",
                     "scope": "machine-overridable",
                     "default": false,
-                    "markdownDescription": "Enable debug logging into `neojoin-debug.log`."
+                    "markdownDescription": "Enable debug logging into `neojoin-debug.log` in the first workspace folder (else your home directory)."
                 }
             }
         }

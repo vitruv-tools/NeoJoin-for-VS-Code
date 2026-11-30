@@ -7,6 +7,9 @@
 **Behavior to know**
 <!-- For example limits, restrictions or changed defaults. Remove this section if there is nothing. -->
 
+**Design decisions**
+<!-- Optional: decisions on the design or architecture, such as a cache, a new dependency, or a changed module boundary or data flow: what was decided, why, and the evidence (for example measurements). Document lasting ones in the matching section of docs/development.md. Remove this section if there is nothing. -->
+
 **Breaking changes**
 <!-- Changes for existing users, such as renamed commands or settings, or a higher minimum VS Code or Java version. Write "none" if there are none. -->
 
