@@ -28,5 +28,5 @@ updates:
   - dependency-name: "@types/vscode" # has to match engines.vscode in package.json (vscode-languageclient requires 1.91)
   - dependency-name: "@types/node" # has to match the Node.js version of the extension host (20)
     update-types: ["version-update:semver-major"]
-  - dependency-name: "typescript" # not yet supported by typescript-eslint
-    update-types: ["version-update:semver-major"]
+  - dependency-name: "typescript" # typescript-eslint supports TypeScript below 6.1 (peer range <6.1.0)
+    versions: [">=6.1.0"]
