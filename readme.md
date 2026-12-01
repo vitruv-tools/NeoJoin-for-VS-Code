@@ -26,7 +26,7 @@ Provides basic IDE support (syntax highlighting, code-completion, etc.) and a si
 
 The query visualization is rendered with PlantUML, which is not part of the language server. To use the visualization:
 
-1. Download `plantuml-<version>.jar` (not the `-mit`, `-epl`, ... variants) from the [PlantUML releases](https://github.com/plantuml/plantuml/releases). The language server is built with version 1.2026.2; other versions may work, but only this one is tested.
+1. Download `plantuml-<version>.jar` (not the `-mit`, `-epl`, ... variants) from the [PlantUML releases](https://github.com/plantuml/plantuml/releases).
 2. Place it anywhere on your machine, for example `~/plantuml.jar`.
 3. Set the setting `neojoin.plantUmlJarPath` (shown as *Neojoin: Plant Uml Jar Path*) to the path of the file, for example `${userHome}/plantuml.jar`.
 4. Restart the language server when the extension offers it after the change of the setting.
