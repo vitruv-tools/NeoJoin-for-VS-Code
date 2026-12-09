@@ -2,13 +2,18 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
+        <!--
+            Only the <style> and <script> elements with the nonce may run. The style attributes are allowed because the
+            SVG of PlantUML sets the strokes of lines and borders with them; they cannot run scripts, and default-src
+            'none' blocks the loading of resources from CSS.
+        -->
         <meta
             http-equiv="Content-Security-Policy"
-            content="default-src 'unsafe-inline';"
+            content="default-src 'none'; style-src 'nonce-%NONCE%'; style-src-attr 'unsafe-inline'; script-src 'nonce-%NONCE%';"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>NeoJoin Preview</title>
-        <style>
+        <style nonce="%NONCE%">
             html,
             body {
                 width: 100%;
@@ -149,17 +154,17 @@
             <span id="message">Loading ...</span>
             <span>
                 Zoom:
-                <button onclick="zoomHandler.zoomOut()" class="zoom-ui zoom-btn">-</button>
-                <button onclick="zoomHandler.zoomIn()" class="zoom-ui zoom-btn">+</button>
+                <button id="zoom_out" class="zoom-ui zoom-btn">-</button>
+                <button id="zoom_in" class="zoom-ui zoom-btn">+</button>
                 <select id="zoom_dropdown" class="zoom-ui">
                 </select>
-                <button onclick="zoomHandler.autoZoom()" class="zoom-ui" type="button">auto</button>
+                <button id="zoom_auto" class="zoom-ui" type="button">auto</button>
             </span>
         </div>
         <div id="visualization_outer">
             <div id="visualization"></div>
         </div>
-        <script>
+        <script nonce="%NONCE%">
             const vscode = acquireVsCodeApi();
             const state = {
                 uri: "%URI%",
@@ -529,6 +534,11 @@
         }
 
         const zoomHandler = new PanelZoomHandler()
+
+        // The CSP blocks inline event handlers (onclick attributes), so the buttons get their listeners here.
+        document.getElementById("zoom_out").addEventListener("click", () => zoomHandler.zoomOut());
+        document.getElementById("zoom_in").addEventListener("click", () => zoomHandler.zoomIn());
+        document.getElementById("zoom_auto").addEventListener("click", () => zoomHandler.autoZoom());
 
         const zoomDropdown = document.getElementById("zoom_dropdown");
 

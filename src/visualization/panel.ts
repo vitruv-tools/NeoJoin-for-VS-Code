@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import * as vscode from "vscode";
 
 import { VisualizationUpdateDebounceDelay } from "../constants";
@@ -44,12 +46,17 @@ export function createPanelOptions(
 
 /**
  * Create the HTML content for the visualization panel webview based on the template in `panel.html`.
+ *
+ * The Content Security Policy of the template only allows the `<style>` and `<script>` elements that carry the nonce,
+ * which is new for each content, so that markup injected into the page (for example through the SVG) cannot run
+ * scripts.
  * @param uri uri of the document to visualize
  * @param options options for the visualization
  * @returns HTML content for the webview
  */
 function createPanelContent(uri: vscode.Uri, options: PanelOptions) {
     return replacePlaceholder(panelContentHTML, {
+        NONCE: randomBytes(16).toString("base64"),
         URI: escapeForHTML(uri.toString()),
         MODE: options.mode,
         ORTHOGONAL: String(options.orthogonal),
