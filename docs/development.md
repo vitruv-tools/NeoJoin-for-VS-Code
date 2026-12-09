@@ -21,6 +21,14 @@ It does not contain the NeoJoin language itself: it starts the NeoJoin language 
 
 Code completion and error markers have no code of their own in the extension: they come from the language server through `vscode-languageclient`.
 
+### Visualization Panel
+
+The Content Security Policy of `panel.html` lets only the `<style>` and `<script>` elements run that carry the nonce, which `panel.ts` creates anew for each panel.
+Inline event handlers (`onclick` attributes) are blocked, so the script adds the listeners itself.
+Style attributes are allowed (`style-src-attr 'unsafe-inline'`), because the SVG of PlantUML sets the strokes of lines and borders with them; without them, lines are missing in the dark theme.
+They cannot run scripts, and `default-src 'none'` blocks loading resources from CSS.
+SonarCloud reports this directive (rule Web:S7039), which is accepted for this reason.
+
 ### Server Lifecycle
 
 Only `src/lsp/` uses `vscode-languageclient` and the server process.
